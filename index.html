@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Чипсы Кликер — Фабрика вкуса</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fff7ea;
+      --panel: #ffffff;
+      --accent: #ff8b3d;
+      --accent-dark: #e16e22;
+      --text: #2b1f17;
+      --muted: #7b5e4c;
+      --chip: #ffd7a1;
+      --shadow: 0 16px 32px rgba(77, 45, 25, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #fff3df, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .game {
+      width: min(1100px, 100%);
+      background: var(--panel);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2vw + 1rem, 2.4rem);
+    }
+
+    .stats {
+      display: grid;
+      gap: 8px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .stats strong {
+      color: var(--text);
+    }
+
+    .chip-button {
+      background: linear-gradient(135deg, var(--accent), #ffc27d);
+      border: none;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 12px 20px rgba(255, 139, 61, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chip-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px rgba(255, 139, 61, 0.35);
+    }
+
+    .chip-button:active {
+      transform: scale(0.98);
+    }
+
+    .chip {
+      width: 200px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe6bf, var(--chip));
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      font-size: 3rem;
+      filter: drop-shadow(0 6px 8px rgba(120, 60, 20, 0.2));
+    }
+
+    .chip-button p {
+      margin: 0;
+      font-weight: 600;
+      color: #5a2f15;
+    }
+
+    .panel {
+      background: #fff4e3;
+      border-radius: 18px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .upgrade {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid #f1d6b5;
+    }
+
+    .upgrade button {
+      border: none;
+      background: var(--accent-dark);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s ease;
+    }
+
+    .upgrade button:disabled {
+      background: #d8b097;
+      cursor: not-allowed;
+    }
+
+    .upgrade button:hover:not(:disabled) {
+      background: #cf5d15;
+    }
+
+    .footer {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: #fff0d9;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: #7a3d16;
+      border: 1px dashed #f0c493;
+    }
+
+    @media (max-width: 700px) {
+      .chip-button {
+        padding: 18px;
+      }
+
+      .chip {
+        width: 160px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header class="header">
+      <div>
+        <h1>Чипсы Кликер — Фабрика вкуса</h1>
+        <p class="badge">Собирайте пачки чипсов и стройте лучший завод в городе!</p>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div>Пачек готово: <strong id="chips-count">0</strong></div>
+        <div>Пачек за клик: <strong id="chips-per-click">1</strong></div>
+        <div>Пачек в секунду: <strong id="chips-per-second">0</strong></div>
+      </div>
+    </header>
+
+    <section>
+      <button class="chip-button" id="chip-button" type="button" aria-label="Сделать пачку чипсов">
+        <div class="chip">🥔</div>
+        <p>Кликни, чтобы сделать пачку чипсов</p>
+      </button>
+    </section>
+
+    <section class="panel" aria-label="Улучшения">
+      <h2>Цех улучшений</h2>
+      <div class="upgrade">
+        <strong>Станок нарезки</strong>
+        <span>Увеличивает пачки за клик на 1.</span>
+        <span>Стоимость: <strong id="upgrade-click-cost">15</strong> пачек</span>
+        <button id="upgrade-click" type="button">Купить</button>
+      </div>
+      <div class="upgrade">
+        <strong>Автообжарка</strong>
+        <span>Добавляет +1 пачку в секунду.</span>
+        <span>Стоимость: <strong id="upgrade-auto-cost">25</strong> пачек</span>
+        <button id="upgrade-auto" type="button">Купить</button>
+      </div>
+      <div class="upgrade">
+        <strong>Отдел вкусов</strong>
+        <span>Увеличивает пачки за клик на 3.</span>
+        <span>Стоимость: <strong id="upgrade-flavor-cost">60</strong> пачек</span>
+        <button id="upgrade-flavor" type="button">Купить</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Управление фабрикой">
+      <h2>Управление</h2>
+      <p>Следите за ресурсами и не забывайте прокачивать автоматизацию.</p>
+      <div class="upgrade">
+        <strong>Смена смены</strong>
+        <span>Удваивает производство в секунду.</span>
+        <span>Стоимость: <strong id="upgrade-shift-cost">120</strong> пачек</span>
+        <button id="upgrade-shift" type="button">Купить</button>
+      </div>
+      <div class="upgrade">
+        <strong>Склад специй</strong>
+        <span>Добавляет +5 пачек за клик.</span>
+        <span>Стоимость: <strong id="upgrade-spice-cost">200</strong> пачек</span>
+        <button id="upgrade-spice" type="button">Купить</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Совет: автообжарка помогает держать производство стабильным.</span>
+      <button class="badge" id="reset" type="button">Сбросить прогресс</button>
+    </footer>
+  </main>
+
+  <script>
+    const chipsCount = document.getElementById("chips-count");
+    const chipsPerClick = document.getElementById("chips-per-click");
+    const chipsPerSecond = document.getElementById("chips-per-second");
+    const chipButton = document.getElementById("chip-button");
+    const resetButton = document.getElementById("reset");
+
+    const STORAGE_KEY = "chips-clicker-state";
+
+    const upgradeConfigs = [
+      {
+        id: "upgrade-click",
+        costId: "upgrade-click-cost",
+        baseCost: 15,
+        onBuy: (state) => {
+          state.perClick += 1;
+        },
+      },
+      {
+        id: "upgrade-auto",
+        costId: "upgrade-auto-cost",
+        baseCost: 25,
+        onBuy: (state) => {
+          state.perSecond += 1;
+        },
+      },
+      {
+        id: "upgrade-flavor",
+        costId: "upgrade-flavor-cost",
+        baseCost: 60,
+        onBuy: (state) => {
+          state.perClick += 3;
+        },
+      },
+      {
+        id: "upgrade-shift",
+        costId: "upgrade-shift-cost",
+        baseCost: 120,
+        onBuy: (state) => {
+          state.perSecond = Math.max(1, Math.ceil(state.perSecond * 2));
+        },
+      },
+      {
+        id: "upgrade-spice",
+        costId: "upgrade-spice-cost",
+        baseCost: 200,
+        onBuy: (state) => {
+          state.perClick += 5;
+        },
+      },
+    ];
+
+    const initialUpgradeCosts = upgradeConfigs.reduce((acc, upgrade) => {
+      acc[upgrade.id] = upgrade.baseCost;
+      return acc;
+    }, {});
+
+    const initialState = {
+      chips: 0,
+      perClick: 1,
+      perSecond: 0,
+      upgradeCosts: { ...initialUpgradeCosts },
+    };
+
+    const loadState = () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        return { ...initialState };
+      }
+      const parsed = JSON.parse(saved);
+      return {
+        ...initialState,
+        ...parsed,
+        upgradeCosts: {
+          ...initialUpgradeCosts,
+          ...(parsed.upgradeCosts ?? {}),
+        },
+      };
+    };
+
+    const saveState = () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    };
+
+    let state = loadState();
+
+    const formatNumber = (value) => value.toLocaleString("ru-RU");
+
+    const renderStats = () => {
+      chipsCount.textContent = formatNumber(state.chips);
+      chipsPerClick.textContent = formatNumber(state.perClick);
+      chipsPerSecond.textContent = formatNumber(state.perSecond);
+    };
+
+    const updateUpgradeButtons = () => {
+      upgradeConfigs.forEach((upgrade) => {
+        const button = document.getElementById(upgrade.id);
+        button.disabled = state.chips < state.upgradeCosts[upgrade.id];
+      });
+    };
+
+    const renderUpgradeCosts = () => {
+      upgradeConfigs.forEach((upgrade) => {
+        const costLabel = document.getElementById(upgrade.costId);
+        costLabel.textContent = state.upgradeCosts[upgrade.id];
+      });
+    };
+
+    const spendChips = (amount) => {
+      state.chips -= amount;
+    };
+
+    chipButton.addEventListener("click", () => {
+      state.chips += state.perClick;
+      renderStats();
+      updateUpgradeButtons();
+      saveState();
+    });
+
+    resetButton.addEventListener("click", () => {
+      state = { ...initialState };
+      renderStats();
+      updateUpgradeButtons();
+      renderUpgradeCosts();
+      saveState();
+    });
+
+    upgradeConfigs.forEach((upgrade) => {
+      const button = document.getElementById(upgrade.id);
+
+      button.addEventListener("click", () => {
+        const currentCost = state.upgradeCosts[upgrade.id];
+        if (state.chips < currentCost) {
+          return;
+        }
+        spendChips(currentCost);
+        upgrade.onBuy(state);
+        state.upgradeCosts[upgrade.id] = Math.floor(currentCost * 1.6 + 5);
+        renderUpgradeCosts();
+        renderStats();
+        updateUpgradeButtons();
+        saveState();
+      });
+    });
+
+    const tick = () => {
+      if (state.perSecond > 0) {
+        state.chips += state.perSecond;
+        renderStats();
+        updateUpgradeButtons();
+        saveState();
+      }
+    };
+
+    renderStats();
+    updateUpgradeButtons();
+    renderUpgradeCosts();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
